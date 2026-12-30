@@ -17,7 +17,7 @@ function buildPoints() {
       const v = HEAD[j][i];
       const u = (i - cx) / (HEAD_W / 2);
       const w = (j - cy) / (HEAD_H / 2);
-      const r2 = u * u + w * w * 0.92;
+      const r2 = u * u + w * w * 0.96;
       if (r2 >= 1) continue;
       const z0 = Math.sqrt(Math.max(0, 1 - r2));
 
@@ -93,12 +93,15 @@ function drawHead(ctx, w, h, yaw, pitch, t) {
       (p.nx * lx + p.ny * -0.45 + p.nz * lz) / ln
     );
     const bright = 0.18 + shade * 0.82;
-    buf.push({ sx, sy, z: z2, b: bright });
+    // on the front of the face the photo's own brightness carries the likeness
+    const isFront = p.nz > 0.15;
+    const b = isFront ? Math.max(shade * 0.35, p.t) : bright;
+    buf.push({ sx, sy, z: z2, b });
   }
 
   buf.sort((a, b) => a.z - b.z);
 
-  const font = Math.max(4, Math.round(scale * 0.028));
+  const font = Math.max(3.5, Math.round(scale * 0.026));
   ctx.font = `${font}px "JetBrains Mono", ui-monospace, monospace`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
