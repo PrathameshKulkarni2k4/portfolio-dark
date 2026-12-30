@@ -800,59 +800,38 @@ body.at-gate #topbar {
 
 
 /* ------------------------------------------------------------------ */
-/* symbol portraits                                                    */
+/* symbol 3D head canvases                                             */
 /* ------------------------------------------------------------------ */
 
-pre.ascii {
-  margin: 0;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
-  white-space: pre;
-  color: #cfe3d6;
-  text-align: center;
-  user-select: none;
-  pointer-events: none;
-}
-
-.ascii-sm {
+.head-sm {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 7px;
+  width: 100%;
+  height: 100%;
+  display: block;
   opacity: 0.9;
   transition: opacity 0.3s;
 }
-.portrait:hover .ascii-sm,
-.portrait:focus-visible .ascii-sm {
+.portrait:hover .head-sm,
+.portrait:focus-visible .head-sm {
   opacity: 1;
 }
 
-.slide--symbol .slide-art { display: none; }
-.slide--symbol .slide-copy { max-width: 520px; }
-
-.ascii-lg {
+.head-lg {
   position: absolute;
-  right: clamp(40px, 9vw, 150px);
+  right: clamp(20px, 6vw, 110px);
   top: 50%;
   transform: translateY(-50%);
+  width: min(44vw, 540px);
+  height: min(82vh, 620px);
   z-index: 2;
-  font-size: clamp(4px, 0.78vw, 9.5px);
-  color: #dfeee3;
-  opacity: 0.9;
-  text-shadow: 0 0 18px rgba(190, 235, 205, 0.25);
   pointer-events: none;
 }
 @media (max-width: 900px) {
-  .slide--symbol .slide-art { display: none; }
-.slide--symbol .slide-copy { max-width: 520px; }
-
-.ascii-lg {
-    right: 12px;
-    font-size: 3.6px;
-    opacity: 0.35;
+  .head-lg {
+    right: -6vw;
+    width: 70vw;
+    height: 70vh;
+    opacity: 0.45;
   }
 }

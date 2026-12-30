@@ -2,7 +2,7 @@
 /* Content — pulled from the main portfolio (Prathamesh_Kulkarni_portfolio) */
 /* ------------------------------------------------------------------ */
 
-import { ASCII_BIG, ASCII_SMALL } from "./ascii.js";
+import { renderHead, animateHead } from "./head3d.js";
 
 const EMAIL = "prathameshkulkarni22092004@gmail.com";
 
@@ -262,6 +262,8 @@ const PEOPLE = [
     chapter: "About",
     name: "The Chronicler",
     photo: "chronicler",
+    motion: "sway",
+    yaw: 0,
     year: "2026",
     pos: [22, 36],
     slides: [
@@ -316,6 +318,8 @@ const PEOPLE = [
     chapter: "Work",
     name: "The Architect",
     photo: "architect",
+    motion: "spin",
+    yaw: 0.5,
     year: "2026",
     pos: [53, 26],
     slides: [
@@ -346,6 +350,8 @@ const PEOPLE = [
     chapter: "Experience",
     name: "The Keeper",
     photo: "keeper",
+    motion: "turn",
+    yaw: -0.5,
     year: "2026",
     pos: [80, 50],
     slides: [
@@ -373,6 +379,8 @@ const PEOPLE = [
     chapter: "Stack",
     name: "The Smith",
     photo: "smith",
+    motion: "nod",
+    yaw: 0.9,
     year: "2026",
     pos: [37, 70],
     slides: [
@@ -401,6 +409,8 @@ const PEOPLE = [
     chapter: "Contact",
     name: "The Herald",
     photo: "herald",
+    motion: "bob",
+    yaw: -0.9,
     year: "2026",
     pos: [67, 72],
     slides: [
@@ -761,6 +771,10 @@ function go(id) {
 function route() {
   routed = true;
   document.body.classList.remove("at-gate");
+  if (stopHead) {
+    stopHead();
+    stopHead = null;
+  }
   const id = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
   gateEl.classList.add("hidden");
   loaderEl.classList.add("hidden");
@@ -795,7 +809,7 @@ function showIndex() {
     b.style.top = p.pos[1] + "%";
     b.innerHTML = `
       <span class="frame">
-        <pre class="ascii ascii-sm" aria-hidden="true">${ASCII_SMALL[p.id]}</pre>
+        <canvas class="head-sm" aria-hidden="true"></canvas>
         <span class="num">${p.num}</span>
       </span>
       <span class="name">${p.name}</span>`;
@@ -806,6 +820,8 @@ function showIndex() {
       go(p.id);
     });
     field.appendChild(b);
+    const cv = b.querySelector("canvas");
+    requestAnimationFrame(() => renderHead(cv, p.yaw || 0, 0, 0));
   });
 
   const pairs = [
@@ -835,6 +851,7 @@ function showIndex() {
 let current = null;
 let dotsEl = null;
 let lastSlide = -1;
+let stopHead = null;
 
 function showPerson(p) {
   current = p;
@@ -848,12 +865,8 @@ function showPerson(p) {
     const sec = document.createElement("section");
     sec.className = "slide" + (i === 0 ? " slide--symbol" : "");
     sec.dataset.year = s.year;
-    const px = 46 + ((i % 3) - 1) * 12;
-    const py = 42 + (i % 2) * 10;
     sec.innerHTML = `
-      <img class="slide-art" src="/photos/${p.photo}-wide.jpg" alt="" loading="lazy"
-           style="object-position:${px}% ${py}%" />
-      ${i === 0 ? `<pre class="ascii ascii-lg" aria-hidden="true">${ASCII_BIG[p.id]}</pre>` : ""}
+      ${i === 0 ? `<canvas class="head-lg" aria-hidden="true"></canvas>` : ""}
       <div class="slide-copy">
         <p class="eyebrow">${s.eyebrow}</p>
         <h2>${s.title}</h2>
@@ -880,6 +893,10 @@ function showPerson(p) {
 
   $("rail-name").textContent = p.name;
   $("rail-year").textContent = p.slides[0].year;
+
+  if (stopHead) stopHead();
+  const headCv = host.querySelector(".head-lg");
+  if (headCv) stopHead = animateHead(headCv, p.motion || "sway", p.yaw || 0);
 
   observeSlides();
 }
@@ -996,22 +1013,3 @@ window.addEventListener("keydown", (e) => {
 
 const bootId = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
 if (bootId && byId(bootId)) route();
-
-
-/* ------------------------------------------------------------------ */
-/* symbol portraits shimmer                                            */
-/* ------------------------------------------------------------------ */
-
-const SYMS = " .`',:;~-=+*x#%&@";
-setInterval(() => {
-  document.querySelectorAll("pre.ascii").forEach((pre) => {
-    if (!pre.offsetParent) return;
-    const rows = pre.textContent.split("\n");
-    for (let k = 0; k < 2; k++) {
-      const r = Math.floor(Math.random() * rows.length);
-      const c = Math.floor(Math.random() * rows[r].length);
-      rows[r] = rows[r].slice(0, c) + SYMS[Math.floor(Math.random() * SYMS.length)] + rows[r].slice(c + 1);
-    }
-    pre.textContent = rows.join("\n");
-  });
-}, 160);
