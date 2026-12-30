@@ -2,6 +2,8 @@
 /* Content — pulled from the main portfolio (Prathamesh_Kulkarni_portfolio) */
 /* ------------------------------------------------------------------ */
 
+import { ASCII_BIG, ASCII_SMALL } from "./ascii.js";
+
 const EMAIL = "prathameshkulkarni22092004@gmail.com";
 
 const PROJECTS = [
@@ -793,7 +795,7 @@ function showIndex() {
     b.style.top = p.pos[1] + "%";
     b.innerHTML = `
       <span class="frame">
-        <img src="/photos/${p.photo}-tall.jpg" alt="${p.name} — ${p.chapter}" loading="lazy" />
+        <pre class="ascii ascii-sm" aria-hidden="true">${ASCII_SMALL[p.id]}</pre>
         <span class="num">${p.num}</span>
       </span>
       <span class="name">${p.name}</span>`;
@@ -844,13 +846,14 @@ function showPerson(p) {
 
   p.slides.forEach((s, i) => {
     const sec = document.createElement("section");
-    sec.className = "slide";
+    sec.className = "slide" + (i === 0 ? " slide--symbol" : "");
     sec.dataset.year = s.year;
     const px = 46 + ((i % 3) - 1) * 12;
     const py = 42 + (i % 2) * 10;
     sec.innerHTML = `
       <img class="slide-art" src="/photos/${p.photo}-wide.jpg" alt="" loading="lazy"
            style="object-position:${px}% ${py}%" />
+      ${i === 0 ? `<pre class="ascii ascii-lg" aria-hidden="true">${ASCII_BIG[p.id]}</pre>` : ""}
       <div class="slide-copy">
         <p class="eyebrow">${s.eyebrow}</p>
         <h2>${s.title}</h2>
@@ -993,3 +996,22 @@ window.addEventListener("keydown", (e) => {
 
 const bootId = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
 if (bootId && byId(bootId)) route();
+
+
+/* ------------------------------------------------------------------ */
+/* symbol portraits shimmer                                            */
+/* ------------------------------------------------------------------ */
+
+const SYMS = " .`',:;~-=+*x#%&@";
+setInterval(() => {
+  document.querySelectorAll("pre.ascii").forEach((pre) => {
+    if (!pre.offsetParent) return;
+    const rows = pre.textContent.split("\n");
+    for (let k = 0; k < 2; k++) {
+      const r = Math.floor(Math.random() * rows.length);
+      const c = Math.floor(Math.random() * rows[r].length);
+      rows[r] = rows[r].slice(0, c) + SYMS[Math.floor(Math.random() * SYMS.length)] + rows[r].slice(c + 1);
+    }
+    pre.textContent = rows.join("\n");
+  });
+}, 160);
