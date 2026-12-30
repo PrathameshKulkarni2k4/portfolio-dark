@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prathamesh Kulkarni — Doomsday</title>
+    <title>Prathamesh Kulkarni</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body>
-    <canvas id="embers" aria-hidden="true"></canvas>
+  <body class="at-gate">
+    <canvas id="fx" aria-hidden="true"></canvas>
     <div class="vignette" aria-hidden="true"></div>
     <div class="gridlines" aria-hidden="true"></div>
 
@@ -21,7 +21,7 @@
       <button id="btn-menu" class="icon-btn" aria-label="Open menu">
         <span class="bar"></span><span class="bar"></span>
       </button>
-      <a class="wordmark" href="#/">D O O M S D A Y</a>
+      <a class="wordmark" href="#/">P R A T H A M E S H</a>
       <button id="btn-search" class="icon-btn" aria-label="Search">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4" />
@@ -30,66 +30,28 @@
       </button>
     </header>
 
-    <!-- 1. loader -->
+    <!-- loader -->
     <section id="loader" class="loader" role="status" aria-live="polite">
-      <p class="loader-title">DOOMSDAY</p>
-      <svg viewBox="0 0 200 240" class="loader-mask" aria-hidden="true">
-        <defs>
-          <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#2a3a31" />
-            <stop offset="0.55" stop-color="#0f1a14" />
-            <stop offset="1" stop-color="#050a07" />
-          </linearGradient>
-          <radialGradient id="halo" cx="50%" cy="45%" r="55%">
-            <stop offset="0" stop-color="#22c55e" stop-opacity="0.45" />
-            <stop offset="1" stop-color="#22c55e" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <ellipse cx="100" cy="120" rx="94" ry="112" fill="url(#halo)" />
-        <path
-          d="M100 8 C52 8 24 46 22 96 C20 140 30 190 44 232 L156 232 C170 190 180 140 178 96 C176 46 148 8 100 8 Z"
-          fill="#0a1410"
-          stroke="#1e3a2a"
-          stroke-width="2"
-        />
-        <path
-          d="M100 46 C72 46 58 66 56 96 C54 126 62 156 74 176 C82 188 90 196 100 196 C110 196 118 188 126 176 C138 156 146 126 144 96 C142 66 128 46 100 46 Z"
-          fill="url(#steel)"
-          stroke="#3b5a49"
-          stroke-width="2"
-        />
-        <path d="M60 92 L96 84 L100 96 L64 102 Z" fill="#0b1310" />
-        <path d="M140 92 L104 84 L100 96 L136 102 Z" fill="#0b1310" />
-        <path class="loader-eye" d="M66 100 L94 92 L96 104 L68 110 Z" fill="#22c55e" />
-        <path class="loader-eye" d="M134 100 L106 92 L104 104 L132 110 Z" fill="#22c55e" />
-        <path d="M100 104 L92 134 L100 140 L108 134 Z" fill="#16241c" />
-        <rect x="82" y="150" width="36" height="4" rx="2" fill="#0b1310" />
-        <rect x="86" y="160" width="28" height="4" rx="2" fill="#0b1310" />
-        <rect x="82" y="170" width="36" height="4" rx="2" fill="#0b1310" />
-        <circle cx="66" cy="130" r="2.6" fill="#3b5a49" />
-        <circle cx="134" cy="130" r="2.6" fill="#3b5a49" />
-      </svg>
       <p class="loader-pct"><b id="loader-num">0</b> %</p>
       <div class="loader-bar"><span id="loader-bar"></span></div>
-      <p id="loader-text" class="loader-text">Waking the ruins…</p>
     </section>
 
-    <!-- 2. gate: pick a chapter (Dark's season/episode picker) -->
+    <!-- gate: pick a chapter -->
     <section id="gate" class="gate hidden">
-      <p class="gate-word">DOOMSDAY</p>
+      <p class="gate-word">P R A T H A M E S H</p>
       <div id="gate-picker" class="gate-picker"></div>
       <p class="gate-hint">Select a chapter and step inside</p>
       <button id="gate-enter" class="gate-enter">C o n t i n u e</button>
     </section>
 
-    <!-- 3. index: the portrait field -->
+    <!-- index: the portrait field -->
     <section id="view-index" class="view hidden">
       <div id="field" class="field"></div>
       <svg id="field-lines" class="field-lines" aria-hidden="true"></svg>
       <p class="field-hint">Tap a portrait to open its record</p>
     </section>
 
-    <!-- 4. person: full-screen character slides -->
+    <!-- person: full-screen slides -->
     <section id="view-person" class="view hidden">
       <div id="slides" class="slides" tabindex="0"></div>
       <aside class="rail" aria-hidden="true">
@@ -113,6 +75,9 @@
       </div>
       <ul id="search-results" class="search-results"></ul>
     </div>
+
+    <button id="sound-btn" class="corner corner-left" type="button" aria-pressed="false">Sound off</button>
+    <span class="corner corner-right">Prathamesh Kulkarni · 2026</span>
 
     <script type="module" src="/src/main.js"></script>
   </body>

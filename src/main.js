@@ -259,10 +259,9 @@ const PEOPLE = [
     num: "01",
     chapter: "About",
     name: "The Chronicler",
-    accent: "#22c55e",
+    photo: "chronicler",
     year: "2026",
     pos: [22, 36],
-    photo: "/avatar.jpg",
     slides: [
       {
         eyebrow: "Chapter 01 · About",
@@ -314,7 +313,7 @@ const PEOPLE = [
     num: "02",
     chapter: "Work",
     name: "The Architect",
-    accent: "#f59e0b",
+    photo: "architect",
     year: "2026",
     pos: [53, 26],
     slides: [
@@ -344,7 +343,7 @@ const PEOPLE = [
     num: "03",
     chapter: "Experience",
     name: "The Keeper",
-    accent: "#2dd4bf",
+    photo: "keeper",
     year: "2026",
     pos: [80, 50],
     slides: [
@@ -371,7 +370,7 @@ const PEOPLE = [
     num: "04",
     chapter: "Stack",
     name: "The Smith",
-    accent: "#84cc16",
+    photo: "smith",
     year: "2026",
     pos: [37, 70],
     slides: [
@@ -399,7 +398,7 @@ const PEOPLE = [
     num: "05",
     chapter: "Contact",
     name: "The Herald",
-    accent: "#ef4444",
+    photo: "herald",
     year: "2026",
     pos: [67, 72],
     slides: [
@@ -440,145 +439,258 @@ const PEOPLE = [
 ];
 
 const byId = (id) => PEOPLE.find((p) => p.id === id);
-
-/* ------------------------------------------------------------------ */
-/* small helpers                                                       */
-/* ------------------------------------------------------------------ */
-
 const $ = (id) => document.getElementById(id);
 
-/* procedural art: a portrait card and a full-bleed slide backdrop ---- */
+/* ------------------------------------------------------------------ */
+/* sound: a quiet ambient drone + UI clicks, all synthesised          */
+/* ------------------------------------------------------------------ */
 
-function portraitArt(p, i) {
-  const a = p.accent;
-  if (p.photo) {
-    return `<img class="photo" src="${p.photo}" alt="${p.name} — ${p.chapter}" loading="lazy" />`;
+const Sound = (() => {
+  let ctx = null;
+  let master = null;
+  let on = false;
+  let ambient = null;
+
+  function ensure() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
   }
-  return `
-  <svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <radialGradient id="pg${i}" cx="50%" cy="72%" r="72%">
-        <stop offset="0" stop-color="${a}" stop-opacity="0.34"/>
-        <stop offset="0.55" stop-color="#08110e" stop-opacity="0.85"/>
-        <stop offset="1" stop-color="#05060a"/>
-      </radialGradient>
-      <linearGradient id="pb${i}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#131a1c"/>
-        <stop offset="1" stop-color="#070a0c"/>
-      </linearGradient>
-    </defs>
-    <rect width="200" height="250" fill="#06090b"/>
-    <rect width="200" height="250" fill="url(#pg${i})"/>
-    <g opacity="0.5">
-      ${Array.from({ length: 12 }, (_, k) => `<line x1="0" y1="${k * 22}" x2="200" y2="${k * 22}" stroke="#ffffff" stroke-opacity="0.04"/>`).join("")}
-    </g>
-    <path d="M100 54c-23 0-36 19-36 42 0 23 13 40 36 40s36-17 36-40c0-23-13-42-36-42z" fill="url(#pb${i})" stroke="${a}" stroke-opacity="0.45"/>
-    <path d="M34 250c0-54 29-88 66-88s66 34 66 88z" fill="url(#pb${i})" stroke="${a}" stroke-opacity="0.35"/>
-    <path d="M100 54c-23 0-36 19-36 42 0 8 2 15 5 22 6-16 18-27 31-27s25 11 31 27c3-7 5-14 5-22 0-23-13-42-36-42z" fill="${a}" fill-opacity="0.12"/>
-    <text x="100" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="4" fill="${a}" fill-opacity="0.7">${p.num}</text>
-  </svg>`;
-}
 
-function slideArt(accent, index, glyph) {
-  const rings = [70, 120, 170, 220, 270]
-    .map((r, k) => `<circle cx="1180" cy="470" r="${r}" stroke="${accent}" stroke-opacity="${0.22 - k * 0.03}" stroke-width="1"/>`)
-    .join("");
-  const ticks = Array.from({ length: 24 }, (_, k) => {
-    const ang = (k / 24) * Math.PI * 2;
-    const x1 = 1180 + Math.cos(ang) * 290;
-    const y1 = 470 + Math.sin(ang) * 290;
-    const x2 = 1180 + Math.cos(ang) * 312;
-    const y2 = 470 + Math.sin(ang) * 312;
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${accent}" stroke-opacity="0.22"/>`;
-  }).join("");
-  const poly = (n, r, rot) =>
-    `<polygon points="${Array.from({ length: n }, (_, k) => {
-      const a = (k / n) * Math.PI * 2 + rot;
-      return `${(1180 + Math.cos(a) * r).toFixed(0)},${(470 + Math.sin(a) * r).toFixed(0)}`;
-    }).join(" ")}" fill="none" stroke="${accent}" stroke-opacity="0.18"/>`;
-  const polys = [poly(6, 150, 0.2), poly(3, 190, -0.4), poly(4, 110, 0.6)].join("");
-  return `
-  <svg class="slide-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <radialGradient id="sg${glyph}${index}" cx="72%" cy="50%" r="78%">
-        <stop offset="0" stop-color="${accent}" stop-opacity="0.26"/>
-        <stop offset="0.45" stop-color="#08110d" stop-opacity="0.85"/>
-        <stop offset="1" stop-color="#04060a"/>
-      </radialGradient>
-    </defs>
-    <rect width="1600" height="900" fill="#04060a"/>
-    <rect width="1600" height="900" fill="url(#sg${glyph}${index})"/>
-    <g>${rings}${ticks}${polys}</g>
-    <text x="1180" y="470" text-anchor="middle" dominant-baseline="middle"
-      font-family="Inter, sans-serif" font-size="120" font-weight="300"
-      fill="${accent}" fill-opacity="0.07">${glyph}</text>
-  </svg>`;
-}
+  function startAmbient() {
+    if (ambient) return;
+    const g = ctx.createGain();
+    g.gain.value = 0.5;
+    g.connect(master);
+
+    // two low detuned sines through a lowpass — the drone
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 240;
+    lp.Q.value = 0.6;
+    lp.connect(g);
+
+    [55, 82.4, 110.5].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f;
+      const og = ctx.createGain();
+      og.gain.value = i === 0 ? 0.5 : 0.22;
+      o.connect(og).connect(lp);
+      o.start();
+    });
+
+    // slow swell
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.06;
+    const lfoG = ctx.createGain();
+    lfoG.gain.value = 0.22;
+    lfo.connect(lfoG).connect(g.gain);
+    lfo.start();
+
+    // air: filtered noise
+    const len = ctx.sampleRate * 4;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 620;
+    bp.Q.value = 0.5;
+    const ng = ctx.createGain();
+    ng.gain.value = 0.05;
+    src.connect(bp).connect(ng).connect(g);
+    src.start();
+
+    ambient = g;
+  }
+
+  function blip(freq, dur, gain, type = "sine") {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  function whoosh() {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime;
+    const len = ctx.sampleRate * 0.45;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(320, t);
+    bp.frequency.exponentialRampToValueAtTime(1400, t + 0.4);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.11, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    src.connect(bp).connect(g).connect(master);
+    src.start(t);
+  }
+
+  function fade(to, secs) {
+    if (!master) return;
+    const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(to, t + secs);
+  }
+
+  return {
+    isOn: () => on,
+    start() {
+      ensure();
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume();
+      startAmbient();
+      on = true;
+      fade(0.55, 2.2);
+    },
+    stop() {
+      on = false;
+      fade(0, 0.5);
+    },
+    click: () => blip(880, 0.07, 0.07),
+    hover: () => blip(1320, 0.035, 0.02),
+    ping: () => blip(440, 0.5, 0.05),
+    whoosh,
+  };
+})();
+
+const soundBtn = $("sound-btn");
+soundBtn.addEventListener("click", () => {
+  if (Sound.isOn()) {
+    Sound.stop();
+    soundBtn.textContent = "Sound off";
+    soundBtn.setAttribute("aria-pressed", "false");
+  } else {
+    Sound.start();
+    soundBtn.textContent = "Sound on";
+    soundBtn.setAttribute("aria-pressed", "true");
+    Sound.click();
+  }
+});
 
 /* ------------------------------------------------------------------ */
-/* embers — cheap 2D particle field                                    */
+/* ripple field — expanding rings + drifting dust                      */
 /* ------------------------------------------------------------------ */
 
-const emberCanvas = $("embers");
-const ectx = emberCanvas.getContext("2d");
-let embers = [];
+const fxCanvas = $("fx");
+const fxc = fxCanvas.getContext("2d");
+let rings = [];
+let dust = [];
+let w = 0;
+let h = 0;
 
-function sizeEmbers() {
+function sizeFx() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  emberCanvas.width = window.innerWidth * dpr;
-  emberCanvas.height = window.innerHeight * dpr;
-  ectx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const n = Math.round((window.innerWidth * window.innerHeight) / 26000);
-  embers = Array.from({ length: Math.min(90, n) }, () => ({
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight,
-    r: 0.5 + Math.random() * 1.6,
-    vy: 0.12 + Math.random() * 0.35,
-    vx: -0.18 + Math.random() * 0.36,
-    a: 0.12 + Math.random() * 0.4,
+  w = window.innerWidth;
+  h = window.innerHeight;
+  fxCanvas.width = w * dpr;
+  fxCanvas.height = h * dpr;
+  fxc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.round((w * h) / 30000);
+  dust = Array.from({ length: Math.min(70, n) }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: 0.4 + Math.random() * 1.3,
+    vy: 0.05 + Math.random() * 0.22,
+    vx: -0.12 + Math.random() * 0.24,
+    a: 0.06 + Math.random() * 0.22,
     ph: Math.random() * 6.28,
   }));
 }
 
-function drawEmbers(t) {
-  ectx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  for (const e of embers) {
-    e.y -= e.vy;
-    e.x += e.vx + Math.sin(t / 1600 + e.ph) * 0.12;
-    if (e.y < -10) {
-      e.y = window.innerHeight + 10;
-      e.x = Math.random() * window.innerWidth;
-    }
-    ectx.beginPath();
-    ectx.fillStyle = `rgba(74, 222, 128, ${e.a})`;
-    ectx.arc(e.x, e.y, e.r, 0, 6.283);
-    ectx.fill();
-  }
-  requestAnimationFrame(drawEmbers);
+function addRing(x, y, maxR, alpha = 0.22) {
+  rings.push({ x, y, r: 0, maxR, alpha });
 }
 
-window.addEventListener("resize", sizeEmbers);
-sizeEmbers();
-requestAnimationFrame(drawEmbers);
+function drawFx(t) {
+  fxc.clearRect(0, 0, w, h);
+
+  for (const d of dust) {
+    d.y -= d.vy;
+    d.x += d.vx + Math.sin(t / 1800 + d.ph) * 0.1;
+    if (d.y < -8) {
+      d.y = h + 8;
+      d.x = Math.random() * w;
+    }
+    fxc.beginPath();
+    fxc.fillStyle = `rgba(200, 214, 230, ${d.a})`;
+    fxc.arc(d.x, d.y, d.r, 0, 6.283);
+    fxc.fill();
+  }
+
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i];
+    r.r += 1.4 + r.maxR / 420;
+    const k = r.r / r.maxR;
+    if (k >= 1) {
+      rings.splice(i, 1);
+      continue;
+    }
+    const a = r.alpha * (1 - k) * (1 - k);
+    fxc.beginPath();
+    fxc.strokeStyle = `rgba(214, 226, 240, ${a})`;
+    fxc.lineWidth = 1;
+    fxc.arc(r.x, r.y, r.r, 0, 6.283);
+    fxc.stroke();
+  }
+  requestAnimationFrame(drawFx);
+}
+
+let ringTimer = 0;
+function tickRings() {
+  const cx = w * (0.25 + Math.random() * 0.5);
+  const cy = h * (0.25 + Math.random() * 0.5);
+  addRing(cx, cy, Math.min(w, h) * (0.35 + Math.random() * 0.3), 0.16);
+  ringTimer = window.setTimeout(tickRings, 1100 + Math.random() * 900);
+}
+
+window.addEventListener("resize", sizeFx);
+window.addEventListener("pointerdown", (e) => {
+  addRing(e.clientX, e.clientY, Math.min(w, h) * 0.45, 0.3);
+  Sound.ping();
+});
+sizeFx();
+requestAnimationFrame(drawFx);
+tickRings();
 
 /* ------------------------------------------------------------------ */
-/* loader → gate                                                       */
+/* loader                                                              */
 /* ------------------------------------------------------------------ */
 
 const loaderEl = $("loader");
 const loaderBar = $("loader-bar");
 const loaderNum = $("loader-num");
-const loaderText = $("loader-text");
 const gateEl = $("gate");
-
-const LOAD_LINES = ["Waking the ruins…", "Lighting the fog…", "Reading the record…", "Ready."];
 
 let loadPct = 0;
 const loadTimer = setInterval(() => {
-  loadPct = Math.min(100, loadPct + 4 + Math.random() * 7);
+  loadPct = Math.min(100, loadPct + 3 + Math.random() * 6);
   loaderBar.style.width = loadPct + "%";
   loaderNum.textContent = Math.round(loadPct);
-  loaderText.textContent = LOAD_LINES[Math.min(LOAD_LINES.length - 1, Math.floor(loadPct / 26))];
   if (loadPct >= 100) {
     clearInterval(loadTimer);
     setTimeout(() => {
@@ -587,9 +699,9 @@ const loadTimer = setInterval(() => {
         gateEl.classList.remove("hidden");
         buildGate();
       }
-    }, 380);
+    }, 420);
   }
-}, 90);
+}, 80);
 
 /* ------------------------------------------------------------------ */
 /* gate: five chapter nodes around a dashed circle                     */
@@ -608,12 +720,14 @@ function buildGate() {
     btn.className = "gate-node";
     btn.type = "button";
     btn.innerHTML = `<span>${p.num}<small>${p.chapter}</small></span>`;
-    btn.style.left = `calc(50% + ${Math.cos(a) * 36}% - 46px)`;
-    btn.style.top = `calc(50% + ${Math.sin(a) * 36}% - 46px)`;
+    btn.style.left = `calc(50% + ${Math.cos(a) * 36}% - 43px)`;
+    btn.style.top = `calc(50% + ${Math.sin(a) * 36}% - 43px)`;
+    btn.addEventListener("mouseenter", () => Sound.hover());
     btn.addEventListener("click", () => {
       gatePick = p.id;
       picker.querySelectorAll(".gate-node").forEach((x) => x.classList.remove("on"));
       btn.classList.add("on");
+      Sound.click();
     });
     btn.addEventListener("dblclick", () => go(p.id));
     picker.appendChild(btn);
@@ -621,8 +735,13 @@ function buildGate() {
 }
 
 $("gate-enter").addEventListener("click", () => {
+  document.body.classList.remove("at-gate");
+  Sound.start();
+  soundBtn.textContent = "Sound on";
+  soundBtn.setAttribute("aria-pressed", "true");
+  Sound.click();
   if (gatePick) go(gatePick);
-  else go(""); // the field
+  else go("");
 });
 
 /* ------------------------------------------------------------------ */
@@ -637,6 +756,7 @@ function go(id) {
 
 function route() {
   routed = true;
+  document.body.classList.remove("at-gate");
   const id = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
   gateEl.classList.add("hidden");
   loaderEl.classList.add("hidden");
@@ -663,20 +783,27 @@ function showIndex() {
   lines.setAttribute("viewBox", "0 0 100 100");
   lines.setAttribute("preserveAspectRatio", "none");
 
-  PEOPLE.forEach((p, i) => {
+  PEOPLE.forEach((p) => {
     const b = document.createElement("button");
     b.className = "portrait";
     b.type = "button";
     b.style.left = p.pos[0] + "%";
     b.style.top = p.pos[1] + "%";
-    b.style.setProperty("--accent", p.accent);
-    b.innerHTML = `<span class="frame">${portraitArt(p, i)}</span><span class="name">${p.name}</span>`;
+    b.innerHTML = `
+      <span class="frame">
+        <img src="/photos/${p.photo}-tall.jpg" alt="${p.name} — ${p.chapter}" loading="lazy" />
+        <span class="num">${p.num}</span>
+      </span>
+      <span class="name">${p.name}</span>`;
     b.setAttribute("aria-label", `${p.name} — ${p.chapter}`);
-    b.addEventListener("click", () => go(p.id));
+    b.addEventListener("mouseenter", () => Sound.hover());
+    b.addEventListener("click", () => {
+      Sound.click();
+      go(p.id);
+    });
     field.appendChild(b);
   });
 
-  // faint dashed links between the portraits
   const pairs = [
     [0, 1],
     [1, 2],
@@ -703,6 +830,7 @@ function showIndex() {
 
 let current = null;
 let dotsEl = null;
+let lastSlide = -1;
 
 function showPerson(p) {
   current = p;
@@ -710,14 +838,17 @@ function showPerson(p) {
   const host = $("slides");
   host.innerHTML = "";
   host.scrollTop = 0;
-  document.documentElement.style.setProperty("--accent", p.accent);
+  lastSlide = -1;
 
   p.slides.forEach((s, i) => {
     const sec = document.createElement("section");
     sec.className = "slide";
     sec.dataset.year = s.year;
+    const px = 46 + ((i % 3) - 1) * 12;
+    const py = 42 + (i % 2) * 10;
     sec.innerHTML = `
-      ${slideArt(p.accent, i, p.num)}
+      <img class="slide-art" src="/photos/${p.photo}-wide.jpg" alt="" loading="lazy"
+           style="object-position:${px}% ${py}%" />
       <div class="slide-copy">
         <p class="eyebrow">${s.eyebrow}</p>
         <h2>${s.title}</h2>
@@ -726,7 +857,6 @@ function showPerson(p) {
     host.appendChild(sec);
   });
 
-  // dots (bottom-left) + right rail
   dotsEl = $("dots");
   dotsEl.innerHTML = "";
   p.slides.forEach((s, i) => {
@@ -760,6 +890,8 @@ function observeSlides() {
         const i = [...host.children].indexOf(en.target);
         const s = current.slides[i];
         if (!s) continue;
+        if (lastSlide !== -1 && i !== lastSlide) Sound.whoosh();
+        lastSlide = i;
         dotsEl.querySelectorAll(".dot").forEach((d, k) => d.classList.toggle("on", k === i));
         const lab = $("dot-label");
         if (lab) lab.textContent = s.label;
@@ -780,22 +912,26 @@ function stepSlide(dir) {
   host.children[next].scrollIntoView({ behavior: "smooth" });
 }
 
-$("btn-back").addEventListener("click", () => go(""));
+$("btn-back").addEventListener("click", () => {
+  Sound.click();
+  go("");
+});
 
 /* ------------------------------------------------------------------ */
 /* drawer + search                                                     */
 /* ------------------------------------------------------------------ */
 
 $("btn-menu").addEventListener("click", () => {
+  Sound.click();
   $("drawer").classList.toggle("hidden");
 });
 
 $("drawer-list").innerHTML =
-  PEOPLE.map(
-    (p) => `<a href="#/${p.id}"><span>${p.num}</span>${p.chapter} — ${p.name}</a>`
-  ).join("") + `<a href="#/"><span>✳</span>The Field</a>`;
+  PEOPLE.map((p) => `<a href="#/${p.id}"><span>${p.num}</span>${p.chapter} — ${p.name}</a>`).join("") +
+  `<a href="#/"><span>✳</span>The Field</a>`;
 
 $("btn-search").addEventListener("click", () => {
+  Sound.click();
   $("search").classList.remove("hidden");
   $("search-input").focus();
 });

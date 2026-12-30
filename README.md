@@ -2,7 +2,8 @@
 
 A portfolio built like the Netflix *Dark* guide: a portrait field of five characters,
 and a full-screen slide record for each one. Content is pulled from
-`Prathamesh_Kulkarni_portfolio`.
+`Prathamesh_Kulkarni_portfolio`; the stills are edited photos from Google Drive
+(cropped, graded, grained) and the sound is synthesised with the Web Audio API.
 
 ## Structure
 
@@ -14,7 +15,8 @@ and a full-screen slide record for each one. Content is pulled from
 
 ## Stack
 
-- Vanilla JS + CSS, Vite build. No 3D runtime: the art is inline SVG, the embers a 2D canvas.
+- Vanilla JS + CSS, Vite build. No 3D runtime: the photos are static JPEGs, the ripple field a 2D canvas,
+  the ambient drone and UI clicks are generated in code.
 - Fonts: Inter + JetBrains Mono.
 
 ## Run
@@ -28,7 +30,7 @@ npm run build    # static site in dist/
 ## Controls
 
 Scroll (or ↓ / ↑) for the next slide, Esc to return to the field, menu for the chapter list,
-the magnifier for search.
+the magnifier for search, and **Sound off / on** in the bottom-left corner.
 
 ## Deploy
 
