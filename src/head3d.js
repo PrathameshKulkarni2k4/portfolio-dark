@@ -95,7 +95,7 @@ function drawHead(ctx, w, h, yaw, pitch, t) {
     const bright = 0.18 + shade * 0.82;
     // on the front of the face the photo's own brightness carries the likeness
     const isFront = p.nz > 0.15;
-    const b = isFront ? Math.max(shade * 0.35, p.t) : bright;
+    const b = isFront ? Math.max(shade * 0.3, Math.pow(p.t, 0.62)) : bright;
     buf.push({ sx, sy, z: z2, b });
   }
 
