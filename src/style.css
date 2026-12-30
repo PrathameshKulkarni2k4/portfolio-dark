@@ -831,7 +831,7 @@ pre.ascii {
   opacity: 1;
 }
 
-.slide--symbol .slide-art { opacity: 0.22; }
+.slide--symbol .slide-art { display: none; }
 .slide--symbol .slide-copy { max-width: 520px; }
 
 .ascii-lg {
@@ -847,7 +847,7 @@ pre.ascii {
   pointer-events: none;
 }
 @media (max-width: 900px) {
-  .slide--symbol .slide-art { opacity: 0.22; }
+  .slide--symbol .slide-art { display: none; }
 .slide--symbol .slide-copy { max-width: 520px; }
 
 .ascii-lg {
