@@ -582,14 +582,17 @@ const soundBtn = $("sound-btn");
 soundBtn.addEventListener("click", () => {
   if (Sound.isOn()) {
     Sound.stop();
-    soundBtn.textContent = "Sound off";
     soundBtn.setAttribute("aria-pressed", "false");
   } else {
     Sound.start();
-    soundBtn.textContent = "Sound on";
     soundBtn.setAttribute("aria-pressed", "true");
     Sound.click();
   }
+});
+
+$("chapters-btn").addEventListener("click", () => {
+  Sound.click();
+  $("drawer").classList.toggle("hidden");
 });
 
 /* ------------------------------------------------------------------ */
@@ -737,7 +740,6 @@ function buildGate() {
 $("gate-enter").addEventListener("click", () => {
   document.body.classList.remove("at-gate");
   Sound.start();
-  soundBtn.textContent = "Sound on";
   soundBtn.setAttribute("aria-pressed", "true");
   Sound.click();
   if (gatePick) go(gatePick);

@@ -39,9 +39,12 @@
     <!-- gate: pick a chapter -->
     <section id="gate" class="gate hidden">
       <p class="gate-word">P R A T H A M E S H</p>
+      <div class="gate-rule" aria-hidden="true">
+        <span class="gate-star">✳</span><span class="gate-line"></span><span class="gate-dot"></span>
+      </div>
       <div id="gate-picker" class="gate-picker"></div>
-      <p class="gate-hint">Select a chapter and step inside</p>
-      <button id="gate-enter" class="gate-enter">C o n t i n u e</button>
+      <p class="gate-hint">Select a chapter</p>
+      <button id="gate-enter" class="gate-enter">C O N T I N U E</button>
     </section>
 
     <!-- index: the portrait field -->
@@ -76,8 +79,10 @@
       <ul id="search-results" class="search-results"></ul>
     </div>
 
-    <button id="sound-btn" class="corner corner-left" type="button" aria-pressed="false">Sound off</button>
-    <span class="corner corner-right">Prathamesh Kulkarni · 2026</span>
+    <button id="chapters-btn" class="corner corner-left" type="button">Chapters</button>
+    <button id="sound-btn" class="corner corner-right sound-btn" type="button" aria-pressed="false" aria-label="Sound">
+      <span class="eq"><i></i><i></i><i></i><i></i></span>
+    </button>
 
     <script type="module" src="/src/main.js"></script>
   </body>
