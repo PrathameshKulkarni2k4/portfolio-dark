@@ -3,7 +3,7 @@
 /* glyphs on a 2D canvas. No photos, no WebGL.                         */
 /* ------------------------------------------------------------------ */
 
-import { HEAD, HEAD_W, HEAD_H } from "./head.js";
+import { HEAD, PROFILE, HEAD_W, HEAD_H } from "./head.js";
 
 const RAMP = " .`',:;~-=+*x#%&@";
 
@@ -26,10 +26,11 @@ function buildPoints() {
         const gx = (HEAD[j][Math.min(HEAD_W - 1, i + 1)] - HEAD[j][Math.max(0, i - 1)]) * 3;
         const gy = (HEAD[Math.min(HEAD_H - 1, j + 1)][i] - HEAD[Math.max(0, j - 1)][i]) * 3;
         const nz = 1 / Math.sqrt(gx * gx + gy * gy + 1);
+        const dp = PROFILE[j] || 1;
         pts.push({
           x: u * 1.05,
           y: -w * 1.12,
-          z: z0 * 0.80 + v * 0.34 - 0.55,
+          z: z0 * 0.72 * dp + v * 0.34 * dp - 0.55,
           nx: -gx * nz,
           ny: -gy * nz,
           nz,
@@ -38,11 +39,12 @@ function buildPoints() {
       }
 
       // --- back shell: a smooth closed volume so it reads as a head from any angle ---
+      if ((i + j) % 2 !== 0) continue; // half the density — the back is smooth anyway
       const bn = 1 / Math.sqrt(u * u + w * w + z0 * z0 + 1e-6);
       pts.push({
         x: u * 1.05,
         y: -w * 1.12,
-        z: -z0 * 0.80 - 0.55,
+        z: -z0 * 0.72 * (PROFILE[j] || 1) - 0.55,
         nx: u * bn,
         ny: -w * bn,
         nz: -z0 * bn,
@@ -96,7 +98,7 @@ function drawHead(ctx, w, h, yaw, pitch, t) {
 
   buf.sort((a, b) => a.z - b.z);
 
-  const font = Math.max(4, Math.round(scale * 0.036));
+  const font = Math.max(4, Math.round(scale * 0.028));
   ctx.font = `${font}px "JetBrains Mono", ui-monospace, monospace`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -132,8 +134,14 @@ export function animateHead(canvas, motion = "sway", baseYaw = 0) {
   let stopped = false;
   const start = performance.now();
 
+  let last = 0;
   const loop = (now) => {
     if (stopped) return;
+    if (now - last < 33) {
+      raf = requestAnimationFrame(loop);
+      return;
+    }
+    last = now;
     const t = now - start;
     const s = t / 1000;
     let yaw = baseYaw;
