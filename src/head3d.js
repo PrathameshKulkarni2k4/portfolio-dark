@@ -15,26 +15,38 @@ function buildPoints() {
   for (let j = 0; j < HEAD_H; j++) {
     for (let i = 0; i < HEAD_W; i++) {
       const v = HEAD[j][i];
-      if (v < 0.03) continue;
       const u = (i - cx) / (HEAD_W / 2);
       const w = (j - cy) / (HEAD_H / 2);
       const r2 = u * u + w * w * 0.92;
       if (r2 >= 1) continue;
-      // base volume (a head-ish ellipsoid) + the photo relief on the front
       const z0 = Math.sqrt(Math.max(0, 1 - r2));
-      const z = z0 * 0.72 + v * 0.42;
-      // surface normal, from the heightmap gradient
-      const gx = (HEAD[j][Math.min(HEAD_W - 1, i + 1)] - HEAD[j][Math.max(0, i - 1)]) * 3;
-      const gy = (HEAD[Math.min(HEAD_H - 1, j + 1)][i] - HEAD[Math.max(0, j - 1)][i]) * 3;
-      const nz = 1 / Math.sqrt(gx * gx + gy * gy + 1);
+
+      // --- front shell: ellipsoid + the photo relief ---
+      if (v >= 0.03) {
+        const gx = (HEAD[j][Math.min(HEAD_W - 1, i + 1)] - HEAD[j][Math.max(0, i - 1)]) * 3;
+        const gy = (HEAD[Math.min(HEAD_H - 1, j + 1)][i] - HEAD[Math.max(0, j - 1)][i]) * 3;
+        const nz = 1 / Math.sqrt(gx * gx + gy * gy + 1);
+        pts.push({
+          x: u * 1.05,
+          y: -w * 1.12,
+          z: z0 * 0.80 + v * 0.34 - 0.55,
+          nx: -gx * nz,
+          ny: -gy * nz,
+          nz,
+          t: v,
+        });
+      }
+
+      // --- back shell: a smooth closed volume so it reads as a head from any angle ---
+      const bn = 1 / Math.sqrt(u * u + w * w + z0 * z0 + 1e-6);
       pts.push({
         x: u * 1.05,
-        y: w * 1.12,
-        z: z - 0.55,
-        nx: -gx * nz,
-        ny: -gy * nz,
-        nz,
-        t: v,
+        y: -w * 1.12,
+        z: -z0 * 0.80 - 0.55,
+        nx: u * bn,
+        ny: -w * bn,
+        nz: -z0 * bn,
+        t: 0.22,
       });
     }
   }
@@ -127,7 +139,10 @@ export function animateHead(canvas, motion = "sway", baseYaw = 0) {
     let yaw = baseYaw;
     let pitch = 0;
 
-    if (motion === "spin") yaw = baseYaw + s * 0.55;
+    if (motion === "spin") {
+      yaw = baseYaw + s * 0.75;
+      pitch = Math.sin(s * 0.5) * 0.08;
+    }
     else if (motion === "sway") yaw = baseYaw + Math.sin(s * 0.6) * 0.55;
     else if (motion === "turn") yaw = baseYaw + Math.sin(s * 0.35) * 0.9;
     else if (motion === "nod") {
