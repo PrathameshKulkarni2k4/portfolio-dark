@@ -3,12 +3,12 @@
 /* glyphs on a 2D canvas. No photos, no WebGL.                         */
 /* ------------------------------------------------------------------ */
 
-import { HEAD, PROFILE, HEAD_W, HEAD_H } from "./head.js";
+import { HEADS, PROFILE, HEAD_W, HEAD_H } from "./head.js";
 
 const RAMP = " .`',:;~-=+*x#%&@";
 
 /** Build the point cloud once: a head-shaped ellipsoid with the relief. */
-function buildPoints() {
+function buildPoints(HEAD) {
   const pts = [];
   const cx = (HEAD_W - 1) / 2;
   const cy = (HEAD_H - 1) / 2;
@@ -55,9 +55,14 @@ function buildPoints() {
   return pts;
 }
 
-const POINTS = buildPoints();
+const CACHE = {};
+function pointsFor(key) {
+  if (!CACHE[key]) CACHE[key] = buildPoints(HEADS[key] || HEADS.about);
+  return CACHE[key];
+}
 
-function drawHead(ctx, w, h, yaw, pitch, t) {
+function drawHead(ctx, w, h, yaw, pitch, t, key) {
+  const POINTS = pointsFor(key);
   ctx.clearRect(0, 0, w, h);
 
   const cy_ = Math.cos(yaw);
@@ -118,7 +123,7 @@ function drawHead(ctx, w, h, yaw, pitch, t) {
 }
 
 /** Draw one frame. */
-export function renderHead(canvas, yaw = 0, pitch = 0, t = 0) {
+export function renderHead(canvas, yaw = 0, pitch = 0, t = 0, key = "about") {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = canvas.clientWidth || canvas.width;
   const h = canvas.clientHeight || canvas.height;
@@ -128,11 +133,11 @@ export function renderHead(canvas, yaw = 0, pitch = 0, t = 0) {
   }
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawHead(ctx, w, h, yaw, pitch, t);
+  drawHead(ctx, w, h, yaw, pitch, t, key);
 }
 
 /** Animate the head with one of the motions. Returns a stop function. */
-export function animateHead(canvas, motion = "sway", baseYaw = 0) {
+export function animateHead(canvas, motion = "sway", baseYaw = 0, key = "about") {
   let raf = 0;
   let stopped = false;
   const start = performance.now();
@@ -164,7 +169,7 @@ export function animateHead(canvas, motion = "sway", baseYaw = 0) {
       pitch = Math.sin(s * 0.8) * 0.1;
     }
 
-    renderHead(canvas, yaw, pitch, t);
+    renderHead(canvas, yaw, pitch, t, key);
     raf = requestAnimationFrame(loop);
   };
 

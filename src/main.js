@@ -821,7 +821,7 @@ function showIndex() {
     });
     field.appendChild(b);
     const cv = b.querySelector("canvas");
-    requestAnimationFrame(() => renderHead(cv, p.yaw || 0, 0, 0));
+    requestAnimationFrame(() => renderHead(cv, p.yaw || 0, 0, 0, p.id));
   });
 
   const pairs = [
@@ -896,7 +896,7 @@ function showPerson(p) {
 
   if (stopHead) stopHead();
   const headCv = host.querySelector(".head-lg");
-  if (headCv) stopHead = animateHead(headCv, p.motion || "sway", p.yaw || 0);
+  if (headCv) stopHead = animateHead(headCv, p.motion || "sway", p.yaw || 0, p.id);
 
   observeSlides();
 }
