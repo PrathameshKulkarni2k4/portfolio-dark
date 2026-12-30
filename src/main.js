@@ -2,7 +2,7 @@
 /* Content — pulled from the main portfolio (Prathamesh_Kulkarni_portfolio) */
 /* ------------------------------------------------------------------ */
 
-import { renderHead, animateHead } from "./head3d.js";
+import { renderHead, attachHeadDrag } from "./head3d.js";
 
 const EMAIL = "prathameshkulkarni22092004@gmail.com";
 
@@ -866,7 +866,7 @@ function showPerson(p) {
     sec.className = "slide" + (i === 0 ? " slide--symbol" : "");
     sec.dataset.year = s.year;
     sec.innerHTML = `
-      ${i === 0 ? `<canvas class="head-lg" aria-hidden="true"></canvas>` : ""}
+      ${i === 0 ? `<canvas class="head-lg" aria-hidden="true"></canvas><span class="head-hint">drag ← → to turn</span>` : ""}
       <div class="slide-copy">
         <p class="eyebrow">${s.eyebrow}</p>
         <h2>${s.title}</h2>
@@ -894,9 +894,8 @@ function showPerson(p) {
   $("rail-name").textContent = p.name;
   $("rail-year").textContent = p.slides[0].year;
 
-  if (stopHead) stopHead();
   const headCv = host.querySelector(".head-lg");
-  if (headCv) stopHead = animateHead(headCv, p.motion || "sway", p.yaw || 0, p.id);
+  if (headCv) attachHeadDrag(headCv, p.id, p.yaw || 0);
 
   observeSlides();
 }

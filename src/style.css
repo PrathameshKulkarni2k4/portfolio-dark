@@ -825,7 +825,8 @@ body.at-gate #topbar {
   width: min(44vw, 540px);
   height: min(82vh, 620px);
   z-index: 2;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: grab;
 }
 @media (max-width: 900px) {
   .head-lg {
@@ -834,4 +835,17 @@ body.at-gate #topbar {
     height: 70vh;
     opacity: 0.45;
   }
+}
+
+.head-hint {
+  position: absolute;
+  right: clamp(20px, 6vw, 110px);
+  bottom: 46px;
+  z-index: 3;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--dim);
+  pointer-events: none;
 }
